@@ -55,7 +55,7 @@ function createReporter(verbose: boolean, signal: AbortSignal) {
 	setLogger(
 		createLogger({
 			logToConsole: {
-				// eslint-disable-next-line unicorn/no-unnecessary-boolean-comparison -- Node types isTTY as a boolean, but it is undefined on a pipe, which would select lognow's colorized default.
+				// Node types isTTY as a boolean, but it is undefined on a pipe, which would select lognow's colorized default.
 				colorize: process.stderr.isTTY === true,
 				getTerminalWidth: () =>
 					process.stderr.isTTY ? process.stderr.columns : Number.MAX_SAFE_INTEGER,
