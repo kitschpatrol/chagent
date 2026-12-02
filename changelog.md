@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
 
+## [0.9.0] - 2026-12-02
+
+### Changed
+
+- **Breaking:** Reject Windows `.cmd` and `.bat` tool shims whose resolved paths contain `^` or `%`.
+- Identify Chagent in changelog drafting messages shown by the CLI and bumpp hook or passed to `onProgress` callbacks. Use a single space after the terminal spinner.
+
+### Security
+
+- Require `cross-spawn` 8 to fix a Windows batch-file command injection vulnerability (GHSA-ghv9-86vm-4v8m, [#1](https://github.com/kitschpatrol/chagent/pull/1)).
+
+### Documentation
+
+- Explain the choice of lowercase `changelog.md` in the README.
+- Refresh the README’s contributing guidance on unsolicited pull requests and the tools used for linting, formatting, and README generation.
+
+### Maintenance
+
+- Update the runtime logging dependency `lognow` to `^0.8.9`.
+- Update pnpm to 12.25.1 and refresh `@kitschpatrol/shared-config`, `fast-check`, and Vitest. Adopt shared lint and TypeScript defaults, remove the unused `esbuild` build permission, and use the types bundled with `cross-spawn`.
+- Update the dependency-update workflow to use `github-action-skill-to-pr` 1.3.1 and add `.claude/skills` to pnpm’s configured skill directories.
+- Add `npm-package` and `homebrew-formula` to the package keywords.
+
 ## [0.8.0] - 2026-11-18
 
 ### Added
@@ -169,3 +192,4 @@ Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschp
 [0.6.0]: https://github.com/kitschpatrol/chagent/compare/v0.5.0...v0.6.0
 [0.7.0]: https://github.com/kitschpatrol/chagent/compare/v0.6.0...v0.7.0
 [0.8.0]: https://github.com/kitschpatrol/chagent/compare/v0.7.0...v0.8.0
+[0.9.0]: https://github.com/kitschpatrol/chagent/compare/v0.8.0...v0.9.0
