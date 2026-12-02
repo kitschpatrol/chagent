@@ -1,4 +1,4 @@
-import crossSpawn from 'cross-spawn'
+import { spawn } from 'cross-spawn'
 import { existsSync } from 'node:fs'
 import { log } from './log'
 
@@ -110,7 +110,7 @@ export async function runCommand(
 	const started = performance.now()
 	return new Promise((resolve, reject) => {
 		const detached = options.inherit !== true && process.platform !== 'win32'
-		const child = crossSpawn(command, args, {
+		const child = spawn(command, args, {
 			cwd: options.cwd,
 			detached,
 			env: options.env ?? process.env,
