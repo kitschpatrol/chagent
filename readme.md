@@ -37,7 +37,7 @@ In a perfect world, every changelog entry would be written with loving human car
 
 <!-- /dependencies -->
 
-Use a full Git checkout with its release tags. Install and sign in to Codex CLI (the default) or Claude Code. Chagent uses that CLI and account to send repository context to the selected agent service. An authenticated `gh` CLI can also supply pull requests and release dates.
+Use a full Git checkout with its release tags. Install and sign in to Codex CLI (the default) or Claude Code. Chagent uses that CLI and account to send repository context to the selected agent service. An authenticated `gh` CLI can also supply pull requests, issues, and release dates.
 
 <!-- install -->
 

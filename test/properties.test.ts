@@ -168,7 +168,7 @@ describe('draft merging properties', () => {
 describe('release batching properties', () => {
 	const evidenceItem: fc.Arbitrary<Evidence> = fc.record({
 		id: fc.uuid(),
-		kind: fc.constantFrom('commit', 'pull-request', 'manifest'),
+		kind: fc.constantFrom('commit', 'pull-request', 'issue', 'manifest'),
 		text: fc.string({ maxLength: 3000 }),
 	})
 

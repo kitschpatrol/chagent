@@ -8,6 +8,18 @@ import { isVersionOnlyEdit, localDate, LOCKFILE_PATH, manifestAt } from './repos
 const COMMIT_MARKER = '\u{1}'
 const OUTPUT_DIRECTORY = /^(?:build|changelog|coverage|dist)(?:\/|$)/iv
 const NEVER_SOURCE = /(?:^|\/)(?:changelog(?:\.md)?$|node_modules(?:\/|$))/iv
+const FILES_LABEL = '\nFiles: '
+/**
+ * A bare `#123`, unlike `owner/repository#123`, names an issue or PR in this
+ * repository.
+ */
+const ISSUE_REFERENCE = /(?<![\w\-.\/])#(\d{1,9})\b/gv
+const ISSUE_PATH = /\/issues\/\d+$/v
+const PULL_PATH = /\/pull\/\d+$/v
+const GITHUB_BATCH_SIZE = 25
+const ISSUE_FIELDS = 'number title url authorAssociation author { type: __typename login url }'
+/** People who run the project, so their own issues need no credit. */
+const MAINTAINER_ASSOCIATIONS = new Set(['COLLABORATOR', 'MEMBER', 'OWNER'])
 
 /**
  * Changelogs are this tool's own output, installed dependencies are another
@@ -194,7 +206,7 @@ export async function collectEvidence(
 	]
 	for (const { files, id, message } of sourceCommits) {
 		if (files.some((file) => changed.has(file)) && hasSourceChanges(files, id, commitBlobs)) {
-			evidence.push({ id, kind: 'commit', text: `${message}\nFiles: ${files.join(', ')}` })
+			evidence.push({ id, kind: 'commit', text: `${message}${FILES_LABEL}${files.join(', ')}` })
 		}
 	}
 
@@ -279,6 +291,16 @@ export async function enrichReleaseDates(
 	}
 }
 
+const issueSchema = z.object({
+	author: z.object({ login: z.string(), type: z.string(), url: z.string() }).nullable(),
+	authorAssociation: z.string(),
+	number: z.number(),
+	title: z.string(),
+	url: z.string(),
+})
+
+type Issue = z.infer<typeof issueSchema>
+
 const associatedPullsSchema = z.object({
 	data: z.object({
 		repository: z.record(
@@ -290,6 +312,7 @@ const associatedPullsSchema = z.object({
 							z
 								.object({
 									body: z.string(),
+									closingIssuesReferences: z.object({ nodes: z.array(issueSchema.nullable()) }),
 									mergedAt: z.string().nullable(),
 									number: z.number(),
 									title: z.string(),
@@ -305,10 +328,45 @@ const associatedPullsSchema = z.object({
 	}),
 })
 
+/** A number that commit messages mention can name an issue, a PR, or nothing. */
+const mentionedIssuesSchema = z.object({
+	data: z.object({
+		repository: z.record(
+			z.string(),
+			z
+				.discriminatedUnion('kind', [
+					issueSchema.extend({ kind: z.literal('Issue') }),
+					z.object({ kind: z.literal('PullRequest') }),
+				])
+				.nullable(),
+		),
+	}),
+})
+
 type PullLookup = { commit: string; cursor?: string }
+
+/**
+ * Record an issue and the commits that lead to it. Only a person outside the
+ * project is named as its reporter: not a maintainer, a bot, or a deleted
+ * account.
+ */
+function recordIssue(issues: Map<number, Evidence>, issue: Issue, commits: string[]): void {
+	const { author, authorAssociation, number, title, url } = issue
+	const reporter =
+		author?.type === 'User' && !MAINTAINER_ASSOCIATIONS.has(authorAssociation)
+			? { login: author.login, url: author.url }
+			: undefined
+	issues.set(number, {
+		commits: [...new Set([...(issues.get(number)?.commits ?? []), ...commits])],
+		id: `issue:${number}`,
+		kind: 'issue',
+		text: JSON.stringify({ number, reporter, title, url }),
+	})
+}
 
 function recordPulls(
 	pulls: Map<number, Evidence>,
+	issues: Map<number, Evidence>,
 	nodes: NonNullable<
 		z.infer<typeof associatedPullsSchema>['data']['repository'][string]
 	>['associatedPullRequests']['nodes'],
@@ -319,23 +377,36 @@ function recordPulls(
 			continue
 		}
 
+		const { closingIssuesReferences, ...details } = pull
+		const repositoryUrl = pull.url.replace(PULL_PATH, '')
 		const previous = pulls.get(pull.number)
 		pulls.set(pull.number, {
 			commits: [...new Set([...(previous?.commits ?? []), commit])],
 			id: `pr:${pull.number}`,
 			kind: 'pull-request',
-			text: JSON.stringify(pull),
+			text: JSON.stringify(details),
 		})
+		for (const issue of closingIssuesReferences.nodes) {
+			// A PR can also close an issue in another repository, where the same number means something else.
+			if (issue?.url.replace(ISSUE_PATH, '') === repositoryUrl) {
+				recordIssue(issues, issue, [commit])
+			}
+		}
 	}
 }
 
+/**
+ * Look up each commit's PRs and the issues they close. Pages are small because
+ * GitHub's rate limit charges for every issue list a full page of PRs could
+ * need; a commit with more PRs is paged through.
+ */
 async function associatedPulls(repository: Repository, batch: PullLookup[], signal?: AbortSignal) {
 	const [owner, name] = repository.github!.split('/', 2)
 	const fields = batch
 		.map(
 			(item, index) => `c${index}: object(oid: ${JSON.stringify(item.commit)}) {
-		... on Commit { associatedPullRequests(first: 100${item.cursor === undefined ? '' : `, after: ${JSON.stringify(item.cursor)}`}) {
-			nodes { number title body url mergedAt }
+		... on Commit { associatedPullRequests(first: 10${item.cursor === undefined ? '' : `, after: ${JSON.stringify(item.cursor)}`}) {
+			nodes { number title body url mergedAt closingIssuesReferences(first: 10) { nodes { ${ISSUE_FIELDS} } } }
 			pageInfo { hasNextPage endCursor }
 		} }
 	}`,
@@ -351,9 +422,83 @@ async function associatedPulls(repository: Repository, batch: PullLookup[], sign
 	return associatedPullsSchema.parse(JSON.parse(result.stdout)).data.repository
 }
 
+function mentionedNumbers(commit: Evidence): number[] {
+	const end = commit.text.lastIndexOf(FILES_LABEL)
+	const message = end === -1 ? commit.text : commit.text.slice(0, end)
+	return message
+		.matchAll(ISSUE_REFERENCE)
+		.map((match) => Number(match[1]))
+		.toArray()
+}
+
 /**
- * Add PR context in batches of commits; release-note bodies are never
- * requested.
+ * Look up which of the numbers that commit messages mention are issues. gh
+ * exits with an error when any number names nothing, yet still prints the
+ * issues it found.
+ */
+async function mentionedIssues(
+	repository: Repository,
+	numbers: number[],
+	signal?: AbortSignal,
+): Promise<Issue[]> {
+	const [owner, name] = repository.github!.split('/', 2)
+	const fields = numbers
+		.map(
+			(number) =>
+				`i${number}: issueOrPullRequest(number: ${number}) { kind: __typename ... on Issue { ${ISSUE_FIELDS} } }`,
+		)
+		.join('\n')
+	const query = `query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { ${fields} } }`
+	const result = await runCommand('gh', ['api', 'graphql', '--input', '-'], {
+		allowFailure: true,
+		cwd: repository.root,
+		input: JSON.stringify({ query, variables: { name, owner } }),
+		signal,
+		timeoutMs: 15_000,
+	})
+	try {
+		const found = mentionedIssuesSchema.parse(JSON.parse(result.stdout)).data.repository
+		return Object.values(found).filter((item) => item?.kind === 'Issue')
+	} catch (error) {
+		if (result.code === 0) {
+			throw error
+		}
+
+		throw new Error(`gh failed (${result.code}): ${result.stderr.trim()}`, { cause: error })
+	}
+}
+
+/** Record the issues that commit messages mention, such as "Fixes #123". */
+async function recordMentionedIssues(
+	repository: Repository,
+	commits: Iterable<Evidence>,
+	pulls: Map<number, Evidence>,
+	issues: Map<number, Evidence>,
+	signal?: AbortSignal,
+): Promise<void> {
+	const mentions = new Map<number, string[]>()
+	for (const commit of commits) {
+		for (const number of mentionedNumbers(commit)) {
+			// Squashed and merged commits mention their own PR, which is already known.
+			if (!pulls.has(number)) {
+				mentions.set(number, [...(mentions.get(number) ?? []), commit.id])
+			}
+		}
+	}
+
+	const numbers = mentions.keys().toArray()
+	while (numbers.length > 0) {
+		signal?.throwIfAborted()
+		const found = await mentionedIssues(repository, numbers.splice(0, GITHUB_BATCH_SIZE), signal)
+		for (const issue of found) {
+			recordIssue(issues, issue, mentions.get(issue.number)!)
+		}
+	}
+}
+
+/**
+ * Add PRs, and the issues that PRs close or commit messages mention, in batches
+ * of commits; release-note bodies are never requested.
  */
 export async function enrichWithGithub(
 	repository: Repository,
@@ -366,12 +511,15 @@ export async function enrichWithGithub(
 	}
 
 	const pulls = new Map<number, Evidence>()
-	const commits = new Set(evidence.filter((item) => item.kind === 'commit').map((item) => item.id))
-	const pending: PullLookup[] = Array.from(commits, (commit) => ({ commit }))
+	const issues = new Map<number, Evidence>()
+	const commits = new Map(
+		evidence.filter((item) => item.kind === 'commit').map((item) => [item.id, item]),
+	)
+	const pending: PullLookup[] = Array.from(commits.keys(), (commit) => ({ commit }))
 	try {
 		while (pending.length > 0) {
 			signal?.throwIfAborted()
-			const batch = pending.splice(0, 25)
+			const batch = pending.splice(0, GITHUB_BATCH_SIZE)
 			const result = await associatedPulls(repository, batch, signal)
 			for (const [index, item] of batch.entries()) {
 				const connection = result[`c${index}`]?.associatedPullRequests
@@ -380,18 +528,22 @@ export async function enrichWithGithub(
 					continue
 				}
 
-				recordPulls(pulls, connection.nodes, item.commit)
+				recordPulls(pulls, issues, connection.nodes, item.commit)
 
 				if (connection.pageInfo.hasNextPage && connection.pageInfo.endCursor !== null) {
 					pending.push({ commit: item.commit, cursor: connection.pageInfo.endCursor })
 				}
 			}
 		}
+
+		await recordMentionedIssues(repository, commits.values(), pulls, issues, signal)
 	} catch (error) {
 		signal?.throwIfAborted()
 		diagnostics.push(githubUnavailable(error))
 	}
 
-	log.debug(`Found ${pulls.size} merged pull requests for ${commits.size} commits.`)
-	return [...evidence, ...pulls.values()]
+	log.debug(
+		`Found ${pulls.size} merged pull requests and ${issues.size} issues for ${commits.size} commits.`,
+	)
+	return [...evidence, ...pulls.values(), ...issues.values()]
 }

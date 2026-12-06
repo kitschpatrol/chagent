@@ -27,10 +27,10 @@ export type Change = {
 }
 
 export type Evidence = {
-	/** Git commits associated with pull-request evidence. */
+	/** Git commits associated with pull-request or issue evidence. */
 	commits?: string[]
 	id: string
-	kind: 'commit' | 'draft' | 'manifest' | 'pull-request' | 'range'
+	kind: 'commit' | 'draft' | 'issue' | 'manifest' | 'pull-request' | 'range'
 	text: string
 }
 

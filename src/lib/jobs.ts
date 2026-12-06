@@ -168,7 +168,8 @@ async function saveChanges(
 	}
 }
 
-async function withPullRequests(
+/** Add the PRs and issues GitHub associates with each release's commits. */
+async function withGithubEvidence(
 	context: GenerationContext,
 	releases: ReleaseRequest[],
 ): Promise<ReleaseRequest[]> {
@@ -191,15 +192,15 @@ async function withPullRequests(
 		context.plan.diagnostics,
 		context.options.signal,
 	)
-	const pulls = enriched.filter((item) => item.kind === 'pull-request')
+	const linked = enriched.filter((item) => item.kind === 'pull-request' || item.kind === 'issue')
 	return releases.map((release) => {
 		const ids = new Set(release.evidence.map((item) => item.id))
-		const associated = pulls
-			.map((pull) => ({
-				...pull,
-				commits: pull.commits?.filter((commit) => ids.has(commit)) ?? [],
+		const associated = linked
+			.map((item) => ({
+				...item,
+				commits: item.commits?.filter((commit) => ids.has(commit)) ?? [],
 			}))
-			.filter((pull) => pull.commits.length > 0)
+			.filter((item) => item.commits.length > 0)
 		return { ...release, evidence: [...release.evidence, ...associated] }
 	})
 }
@@ -278,7 +279,7 @@ export async function generateReleases(
 		return results
 	}
 
-	const enriched = await withPullRequests(context, active)
+	const enriched = await withGithubEvidence(context, active)
 	const pending: ReleaseRequest[] = []
 	for (const release of enriched) {
 		const cached = await cachedChanges(context, release)

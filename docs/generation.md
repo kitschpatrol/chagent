@@ -12,7 +12,7 @@ Existing release headings can use one or two hash marks, links, dates, short ver
 
 Each run uses one agent. It can research several releases or packages in a session. Chagent splits large histories into batches and keeps each release's existing entries together. The agent reads Git snapshots at the supplied refs to see what changed at the time of the release.
 
-The initial evidence can include commits, changes to declared dependency ranges, and associated GitHub pull requests. Chagent filters out lockfiles and likely generated directories, such as a package's top-level `dist`, from the starting evidence. The agent can inspect those directories when they contain source. Existing entries help it preserve edits and avoid duplicates, and the newest release section provides a writing sample. GitHub release-note bodies are excluded.
+The initial evidence can include commits, changes to declared dependency ranges, and associated GitHub pull requests and issues. Chagent filters out lockfiles and likely generated directories, such as a package's top-level `dist`, from the starting evidence. The agent can inspect those directories when they contain source. Existing entries help it preserve edits and avoid duplicates, and the newest release section provides a writing sample. GitHub release-note bodies are excluded.
 
 Codex runs in a read-only sandbox. Claude Code runs with read, search, and Bash tools in `dontAsk` mode. The agent returns proposed changes. Chagent validates the response and checks that each change cites an evidence ID or a commit in the release range. If validation fails, the agent gets one chance to correct the response before generation stops.
 
@@ -24,6 +24,16 @@ Chagent uses the six standard Keep a Changelog categories (`Added`, `Changed`, `
 - `Maintenance` covers internal refactoring, builds, tests, CI, release tooling, and routine dependency updates.
 
 Classify dependency changes by their effect. An upgrade that fixes a user-visible bug belongs under `Fixed`. A routine refresh belongs under `Maintenance`.
+
+## Issue links
+
+With an authenticated `gh` CLI, chagent looks up the issues that a release's commit messages mention, such as `Fixes #123`, and the issues that its merged pull requests close. An entry for a change that resolves one of those issues ends with a link to it. When someone outside the project opened the issue, the entry credits them too.
+
+```md
+- `export` now preserves filenames containing spaces ([#123](https://github.com/owner/repo/issues/123), reported by [@alice](https://github.com/alice)).
+```
+
+Issues opened by the repository's owner, organization members, collaborators, or bots are linked without credit. A reference to another repository, such as `owner/repo#123`, is ignored. Use `--no-github` to leave issues and pull requests out.
 
 ## Drafts and checkpoints
 
