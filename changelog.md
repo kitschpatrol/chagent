@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
 
+## [0.10.0] - 2026-12-06
+
+### Added
+
+- Link resolved GitHub issues in generated changelogs and credit third-party reporters. With an authenticated `gh` CLI, Chagent looks up issues in the same repository that commit messages mention or associated merged pull requests close.
+
+### Changed
+
+- **Breaking:** Extend the public `Evidence.kind` union with `issue`. Custom `AgentAdapter` implementations that handle evidence kinds exhaustively must handle the new variant.
+
+### Documentation
+
+- Document GitHub issue lookup and reporter credit, show an example changelog entry, and explain how to disable issue and pull request lookup with `--no-github`.
+- Note in the README’s contributing guidance that `brewpub` publishes the Homebrew formula.
+
+### Maintenance
+
+- Query associated GitHub pull requests in pages of 10 per commit to limit the rate-limit cost of nested issue lookups.
+- Extend tests to cover reporter attribution, batched issue lookups, lookup failures, and assignment of issue evidence to the corresponding releases.
+- Update the runtime logging dependency `lognow` to `^0.8.10`.
+- Update pnpm to 12.26.0 and refresh `brewpub`, `mdat-plugin-cli-help`, and `tsdown`.
+- Update `actions/setup-node` to 7.2.0 in CI and the dependency-update workflow. Refresh the GitHub Actions for release notes, release publishing, repository metadata sync, and dependency-update pull requests.
+
 ## [0.9.0] - 2026-12-02
 
 ### Changed
@@ -193,3 +216,4 @@ Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschp
 [0.7.0]: https://github.com/kitschpatrol/chagent/compare/v0.6.0...v0.7.0
 [0.8.0]: https://github.com/kitschpatrol/chagent/compare/v0.7.0...v0.8.0
 [0.9.0]: https://github.com/kitschpatrol/chagent/compare/v0.8.0...v0.9.0
+[0.10.0]: https://github.com/kitschpatrol/chagent/compare/v0.9.0...v0.10.0
