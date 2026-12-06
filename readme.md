@@ -187,7 +187,7 @@ Chagent follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for its
 
 Please open an issue to discuss changes before submitting a pull request. Unsolicited PRs are unlikely to be merged.
 
-This repository uses [ksc](https://github.com/kitschpatrol/shared-config) to handle linting and formatting with the usual tools, plus [mdat](https://github.com/kitschpatrol/mdat) for readme placeholder expansion.
+This repository uses [ksc](https://github.com/kitschpatrol/shared-config) to handle linting and formatting with the usual tools, plus [mdat](https://github.com/kitschpatrol/mdat) for readme placeholder expansion, and [brewpub](https://github.com/kitschpatrol/brewpub) to publish the Homebrew formula.
 
 <!-- /contributing -->
 
