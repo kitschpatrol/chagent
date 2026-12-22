@@ -93,26 +93,26 @@ Usage:
 chagent
 ```
 
-| Option                  | Description                                                                             | Type                                          | Default                            |
-| ----------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------- | ---------------------------------- |
-| `--cwd`                 | Repository directory                                                                    | `string`                                      | current directory                  |
-| `--agent`<br>`-a`       | Installed agent CLI                                                                     | `"codex"` `"claude"`                          | `codex`                            |
-| `--model`<br>`-m`       | Agent model                                                                             | `string`                                      | gpt-6.2-sol (Codex); opus (Claude) |
-| `--effort`<br>`-e`      | Reasoning effort                                                                        | `"low"` `"medium"` `"high"` `"xhigh"` `"max"` | `xhigh`                            |
-| `--interactive`<br>`-i` | Review a diff and optionally edit before writing                                        | `boolean`                                     | `false`                            |
-| `--editor`              | Editor command for interactive review; configure GUI editors to wait                    | `string`                                      | git var GIT_EDITOR                 |
-| `--dry-run`             | Print a diff without applying changes                                                   | `boolean`                                     | `false`                            |
-| `--rebuild`             | Reconstruct all history, replacing existing release text                                | `boolean`                                     | `false`                            |
-| `--amend`               | Amend a verified unpublished release commit and matching local tags                     | `boolean`                                     | `false`                            |
-| `--root-changelog`      | Monorepo root changelog: a summary of package releases, the root package alone, or none | `"summary"` `"package"` `"none"`              | `summary`                          |
-| `--skip-package`        | Workspace package directory glob to leave without a changelog; repeatable               | `array`                                       | `none`                             |
-| `--github`              | Enrich Git evidence using gh when available; disable with --no-github                   | `boolean`                                     | `true`                             |
-| `--cache`               | Cache drafts and incremental state; disable with --no-cache                             | `boolean`                                     | `true`                             |
-| `--config`              | Configuration file path                                                                 | `string`                                      | auto-detected from repository root |
-| `--timeout`             | Agent timeout in minutes                                                                | `number`                                      | `20`                               |
-| `--verbose`             | Log commands, cache decisions, and session details to stderr                            | `boolean`                                     | `false`                            |
-| `--help`<br>`-h`        | Show help                                                                               | `boolean`                                     |                                    |
-| `--version`<br>`-v`     | Show version number                                                                     | `boolean`                                     |                                    |
+| Option                  | Description                                                                             | Type                                          | Default                              |
+| ----------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------ |
+| `--cwd`                 | Repository directory                                                                    | `string`                                      | current directory                    |
+| `--agent`<br>`-a`       | Installed agent CLI                                                                     | `"codex"` `"claude"`                          | `codex`                              |
+| `--model`<br>`-m`       | Agent model                                                                             | `string`                                      | gpt-6.3-astra (Codex); opus (Claude) |
+| `--effort`<br>`-e`      | Reasoning effort                                                                        | `"low"` `"medium"` `"high"` `"xhigh"` `"max"` | `xhigh`                              |
+| `--interactive`<br>`-i` | Review a diff and optionally edit before writing                                        | `boolean`                                     | `false`                              |
+| `--editor`              | Editor command for interactive review; configure GUI editors to wait                    | `string`                                      | git var GIT_EDITOR                   |
+| `--dry-run`             | Print a diff without applying changes                                                   | `boolean`                                     | `false`                              |
+| `--rebuild`             | Reconstruct all history, replacing existing release text                                | `boolean`                                     | `false`                              |
+| `--amend`               | Amend a verified unpublished release commit and matching local tags                     | `boolean`                                     | `false`                              |
+| `--root-changelog`      | Monorepo root changelog: a summary of package releases, the root package alone, or none | `"summary"` `"package"` `"none"`              | `summary`                            |
+| `--skip-package`        | Workspace package directory glob to leave without a changelog; repeatable               | `array`                                       | `none`                               |
+| `--github`              | Enrich Git evidence using gh when available; disable with --no-github                   | `boolean`                                     | `true`                               |
+| `--cache`               | Cache drafts and incremental state; disable with --no-cache                             | `boolean`                                     | `true`                               |
+| `--config`              | Configuration file path                                                                 | `string`                                      | auto-detected from repository root   |
+| `--timeout`             | Agent timeout in minutes                                                                | `number`                                      | `20`                                 |
+| `--verbose`             | Log commands, cache decisions, and session details to stderr                            | `boolean`                                     | `false`                              |
+| `--help`<br>`-h`        | Show help                                                                               | `boolean`                                     |                                      |
+| `--version`<br>`-v`     | Show version number                                                                     | `boolean`                                     |                                      |
 
 <!-- /cli-help -->
 

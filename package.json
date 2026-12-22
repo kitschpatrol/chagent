@@ -64,7 +64,7 @@
 		"lognow": "^0.8.10",
 		"semver": "^7.8.6",
 		"yaml": "^2.9.1",
-		"yargs": "^18.2.0",
+		"yargs": "^18.2.1",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
@@ -74,11 +74,11 @@
 		"@types/yargs": "^17.0.35",
 		"brewpub": "^0.5.2",
 		"bumpp": "^12.3.0",
-		"fast-check": "^4.11.0",
-		"mdat-plugin-cli-help": "^3.4.3",
+		"fast-check": "^5.0.1",
+		"mdat-plugin-cli-help": "^3.5.0",
 		"publint": "^0.3.25",
 		"shx": "^0.4.0",
-		"tsdown": "^0.23.8",
+		"tsdown": "^0.23.11",
 		"typescript": "~6.0.3",
 		"vitest": "^5.1.2"
 	},
@@ -90,7 +90,7 @@
 			"optional": true
 		}
 	},
-	"packageManager": "pnpm@12.26.0",
+	"packageManager": "pnpm@12.30.1",
 	"engines": {
 		"node": "^24.16.0 || >=26.3.0"
 	},

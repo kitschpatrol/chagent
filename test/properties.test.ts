@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import type { Change, Evidence, ReleaseRequest } from '../src/lib/types'
 import { releaseBatches } from '../src/lib/batches'
@@ -86,8 +86,8 @@ const change: fc.Arbitrary<Change> = fc.record({
 })
 
 describe('changelog parsing properties', () => {
-	it('accounts for every byte of the input', () => {
-		fc.assert(
+	it('accounts for every byte of the input', async () => {
+		await fc.assert(
 			fc.property(changelog, (content) => {
 				const { footer, header, sections } = parseChangelog(content)
 				const body = sections.map((section) => section.heading + section.body).join('')
@@ -99,16 +99,16 @@ describe('changelog parsing properties', () => {
 		)
 	})
 
-	it('leaves a changelog untouched when there is nothing to add', () => {
-		fc.assert(
+	it('leaves a changelog untouched when there is nothing to add', async () => {
+		await fc.assert(
 			fc.property(changelog, (content) => {
 				expect(updateMarkdown(content, [], false)).toBe(content)
 			}),
 		)
 	})
 
-	it('preserves every historical section when adding a release', () => {
-		fc.assert(
+	it('preserves every historical section when adding a release', async () => {
+		await fc.assert(
 			fc.property(changelog, fc.array(change, { maxLength: 4 }), (content, changes) => {
 				const release = { date: '2026-02-01', ref: 'abc', version: '99.0.0' }
 				const updated = updateMarkdown(content, [{ changes, release }], false)
@@ -132,8 +132,8 @@ function comparable(text: string): string {
 }
 
 describe('draft merging properties', () => {
-	it('adds nothing the second time', () => {
-		fc.assert(
+	it('adds nothing the second time', async () => {
+		await fc.assert(
 			fc.property(
 				fc.array(bodyLine, { maxLength: 8 }),
 				fc.array(change, { maxLength: 6 }),
@@ -145,8 +145,8 @@ describe('draft merging properties', () => {
 		)
 	})
 
-	it('keeps every existing line and every new description', () => {
-		fc.assert(
+	it('keeps every existing line and every new description', async () => {
+		await fc.assert(
 			fc.property(
 				fc.array(bodyLine, { maxLength: 8 }),
 				fc.array(change, { maxLength: 6 }),
@@ -191,8 +191,8 @@ describe('release batching properties', () => {
 			})),
 		)
 
-	it('keeps every release in order, within budget, with its range and only its own evidence', () => {
-		fc.assert(
+	it('keeps every release in order, within budget, with its range and only its own evidence', async () => {
+		await fc.assert(
 			fc.property(requests, fc.integer({ min: 4000, max: 40_000 }), (input, limit) => {
 				const batches = releaseBatches(input, limit)
 				const output = batches.flat()
