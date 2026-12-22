@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
 
+## [0.11.0] - 2026-12-22
+
+### Changed
+
+- Change the default Codex model from `gpt-6.2-sol` to `gpt-6.3-astra` in the CLI and library. The default Claude model remains `opus`.
+
+### Documentation
+
+- Update the CLI help and the README’s `--model` option to show the new Codex default.
+
+### Maintenance
+
+- Update the runtime CLI argument parser `yargs` to `^18.2.1`.
+- Migrate the property tests to `fast-check` 5 and await each assertion.
+- Update pnpm to 12.30.1 and refresh `mdat-plugin-cli-help` and `tsdown`.
+- Use a pnpm peer dependency override for ESLint 10 with `eslint-plugin-jsx-a11y` 6, exempt `mdat-plugin-cli-help@3.5.0` from the minimum release age, and remove the explicit skill directory settings.
+
 ## [0.10.0] - 2026-12-06
 
 ### Added
@@ -217,3 +234,4 @@ Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschp
 [0.8.0]: https://github.com/kitschpatrol/chagent/compare/v0.7.0...v0.8.0
 [0.9.0]: https://github.com/kitschpatrol/chagent/compare/v0.8.0...v0.9.0
 [0.10.0]: https://github.com/kitschpatrol/chagent/compare/v0.9.0...v0.10.0
+[0.11.0]: https://github.com/kitschpatrol/chagent/compare/v0.10.0...v0.11.0
