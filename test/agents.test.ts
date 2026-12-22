@@ -119,7 +119,7 @@ if (${JSON.stringify(name)} === 'codex') {
 					? [
 							'read-only',
 							'--model',
-							'gpt-6.2-sol',
+							'gpt-6.3-astra',
 							'model_reasoning_effort="xhigh"',
 							'features.shell_tool=true',
 							'approval_policy="never"',
