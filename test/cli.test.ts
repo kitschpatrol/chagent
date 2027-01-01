@@ -13,6 +13,9 @@ afterEach(() => {
 })
 
 const cliPath = path.resolve(import.meta.dirname, '../dist/bin/cli.js')
+const ESCAPE = '\u{1B}'
+const END_OF_TEXT = '\u{3}'
+const SHOW_CURSOR = `${ESCAPE}[?25h`
 
 async function run(...args: string[]): Promise<{ code: number; stderr: string; stdout: string }> {
 	return new Promise((resolve, reject) => {
@@ -207,7 +210,7 @@ describe('cli', () => {
 		})
 		expect(verbose.stdout).toContain('Provide the answer export.')
 		expect(verbose.stdout).not.toContain('Running:')
-		expect(verbose.stderr).not.toContain('\u{1B}[')
+		expect(verbose.stderr).not.toContain(`${ESCAPE}[`)
 		expect(verbose.stderr).not.toContain('[example]')
 		// The logger wraps long lines.
 		const details = verbose.stderr.replaceAll(WHITESPACE_RUN, ' ')
@@ -354,7 +357,7 @@ console.log('Process chatter excluded from the output.');
 			'--no-cache',
 			'--no-github',
 		)
-		child.stdin.write('\u{3}')
+		child.stdin.write(END_OF_TEXT)
 		expect(await exit).toBe(0)
 		expect(output.stdout).toContain('Provide the answer export.')
 	})
@@ -370,7 +373,7 @@ console.log('Process chatter excluded from the output.');
 			child.kill(signal)
 			expect(await exit).toBe(1)
 			expect(() => process.kill(agent.pid, 0)).toThrow()
-			const cursorRestored = output.stderr.indexOf('\u{1B}[?25h')
+			const cursorRestored = output.stderr.indexOf(SHOW_CURSOR)
 			expect(cursorRestored).toBeGreaterThan(-1)
 			expect(output.stderr.indexOf('codex was cancelled.')).toBeGreaterThan(cursorRestored)
 			await expect(readFile(path.join(root, 'changelog.md'))).rejects.toThrow()
@@ -398,7 +401,7 @@ setTimeout(() => {}, 60000);
 			child.kill('SIGINT')
 			await vi.waitFor(
 				() => {
-					expect(output.stderr).toContain('\u{1B}[?25h')
+					expect(output.stderr).toContain(SHOW_CURSOR)
 				},
 				{ interval: 50, timeout: 3000 },
 			)

@@ -5,9 +5,10 @@ import { styleText } from 'node:util'
 const FRAMES = unicode ? ['◒', '◐', '◓', '◑'] : ['•', 'o', 'O', '0']
 const FRAME_INTERVAL_MS = 80
 const FRAME_PADDING = ' '
-const CLEAR_TO_LINE_END = '\u{1B}[K'
-const HIDE_CURSOR = '\u{1B}[?25l'
-const SHOW_CURSOR = '\u{1B}[?25h'
+const ESCAPE = '\u{1B}'
+const CLEAR_TO_LINE_END = `${ESCAPE}[K`
+const HIDE_CURSOR = `${ESCAPE}[?25l`
+const SHOW_CURSOR = `${ESCAPE}[?25h`
 const TRAILING_PERIOD = /\.$/v
 
 function formatElapsed(milliseconds: number): string {
