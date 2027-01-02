@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
 
+## [0.11.1] - 2027-01-02
+
+### Maintenance
+
+- Update the runtime dependencies `lognow` to `^0.9.1` and `@clack/prompts` to `^1.9.1`.
+- Restore the `.agents/skills` and `.claude/skills` directories for scheduled dependency updates and update pnpm to 12.31.0 to fix skill directory creation in CI.
+- Update `@kitschpatrol/shared-config` and `tsdown` and remove the minimum release age exemption for `mdat-plugin-cli-help@3.5.0`.
+- Use named constants for terminal control characters in the progress display and tests to satisfy the new lint rule.
+- Use `git merge-base --is-ancestor` to verify that release tags are on the default branch in the GitHub release workflow.
+- Update the MIT license copyright notice to cover 2026–2027.
+
 ## [0.11.0] - 2026-12-22
 
 ### Changed
@@ -235,3 +246,4 @@ Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschp
 [0.9.0]: https://github.com/kitschpatrol/chagent/compare/v0.8.0...v0.9.0
 [0.10.0]: https://github.com/kitschpatrol/chagent/compare/v0.9.0...v0.10.0
 [0.11.0]: https://github.com/kitschpatrol/chagent/compare/v0.10.0...v0.11.0
+[0.11.1]: https://github.com/kitschpatrol/chagent/compare/v0.11.0...v0.11.1
