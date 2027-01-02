@@ -1,5 +1,3 @@
-minimumReleaseAgeExclude:
-  - mdat-plugin-cli-help@3.5.0
 overrides:
   # Remove once the installed version declares ESLint 10 support.
   # https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/issues/1075

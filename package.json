@@ -57,11 +57,11 @@
 		"test": "pnpm build && vitest run"
 	},
 	"dependencies": {
-		"@clack/prompts": "^1.9.0",
+		"@clack/prompts": "^1.9.1",
 		"@types/node": "~24.13.6",
 		"cosmiconfig": "^10.0.1",
 		"cross-spawn": "^8.0.0",
-		"lognow": "^0.8.10",
+		"lognow": "^0.9.1",
 		"semver": "^7.8.6",
 		"yaml": "^2.9.1",
 		"yargs": "^18.2.1",
@@ -69,7 +69,7 @@
 	},
 	"devDependencies": {
 		"@arethetypeswrong/core": "^0.18.5",
-		"@kitschpatrol/shared-config": "^8.15.0",
+		"@kitschpatrol/shared-config": "^8.16.0",
 		"@types/semver": "^7.8.0",
 		"@types/yargs": "^17.0.35",
 		"brewpub": "^0.5.2",
@@ -78,7 +78,7 @@
 		"mdat-plugin-cli-help": "^3.5.0",
 		"publint": "^0.3.25",
 		"shx": "^0.4.0",
-		"tsdown": "^0.23.11",
+		"tsdown": "^0.23.13",
 		"typescript": "~6.0.3",
 		"vitest": "^5.1.2"
 	},
